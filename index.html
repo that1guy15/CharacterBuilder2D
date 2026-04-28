@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>CharacterBuilder2D</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <h1>CharacterBuilder2D</h1>
+  <div class="topbar-actions">
+    <label class="btn">
+      Add sprite files
+      <input id="fileInput" type="file" accept="image/*" multiple hidden />
+    </label>
+    <label class="btn">
+      Add folder
+      <input id="folderInput" type="file" webkitdirectory directory multiple hidden />
+    </label>
+    <button id="exportFrameBtn" class="btn" type="button">Export frame</button>
+    <button id="exportSheetBtn" class="btn" type="button">Export sheet</button>
+    <button id="savePresetBtn" class="btn" type="button">Save preset</button>
+    <select id="presetSelect" class="btn" title="Load preset">
+      <option value="">Load preset…</option>
+    </select>
+    <button id="deletePresetBtn" class="btn ghost" type="button" title="Delete selected preset">×</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- LEFT: layer list -->
+  <aside class="panel layers">
+    <div class="panel-header">
+      <h2>Layers</h2>
+      <button id="addLayerBtn" class="btn small" type="button">+ Layer</button>
+    </div>
+    <ul id="layerList" class="layer-list" aria-label="Layers from top to bottom"></ul>
+    <p class="hint">Top of list = drawn on top.</p>
+  </aside>
+
+  <!-- CENTER: preview -->
+  <section class="panel preview">
+    <div class="preview-toolbar">
+      <label>Zoom
+        <input id="zoom" type="range" min="1" max="16" step="1" value="4" />
+        <span id="zoomVal">4×</span>
+      </label>
+      <label>BG
+        <select id="bgSelect">
+          <option value="checker">Checker</option>
+          <option value="black">Black</option>
+          <option value="white">White</option>
+          <option value="transparent">Transparent</option>
+        </select>
+      </label>
+      <label class="check"><input id="showGrid" type="checkbox" /> Grid</label>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="stage" width="64" height="64"></canvas>
+    </div>
+    <div class="anim-toolbar">
+      <button id="playBtn" class="btn" type="button">Pause</button>
+      <label>FPS
+        <input id="fps" type="number" min="1" max="60" value="8" />
+      </label>
+      <label>Frame
+        <input id="frameSlider" type="range" min="0" max="0" step="1" value="0" />
+        <span id="frameVal">0 / 0</span>
+      </label>
+      <label>Direction
+        <select id="direction">
+          <option value="0">Row 0</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <!-- RIGHT: sheet config + library -->
+  <aside class="panel sidebar">
+    <div class="section">
+      <h2>Sheet config</h2>
+      <div class="grid2">
+        <label>Frame W <input id="cfgFrameW" type="number" min="1" value="64" /></label>
+        <label>Frame H <input id="cfgFrameH" type="number" min="1" value="64" /></label>
+        <label>Cols <input id="cfgCols" type="number" min="1" value="0" placeholder="auto" /></label>
+        <label>Rows <input id="cfgRows" type="number" min="1" value="0" placeholder="auto" /></label>
+      </div>
+      <label class="block">Preset
+        <select id="layoutPreset">
+          <option value="custom">Custom</option>
+          <option value="lpc">LPC 64×64 (4 dirs)</option>
+          <option value="rpgmaker">RPG Maker 48×48 (3×4)</option>
+          <option value="rpgmaker32">RPG Maker 32×32 (3×4)</option>
+          <option value="single">Single frame</option>
+        </select>
+      </label>
+      <p class="hint">Applied to all layers. Override per-layer in the layer panel.</p>
+    </div>
+
+    <div class="section">
+      <h2>Library</h2>
+      <p class="hint">Loaded sprite sheets. Drag-tap one onto a layer to assign it, or use the "Use" button.</p>
+      <div id="library" class="library"></div>
+    </div>
+  </aside>
+</main>
+
+<template id="layerItemTpl">
+  <li class="layer-item" draggable="true">
+    <div class="layer-row">
+      <button class="grip" title="Drag to reorder" type="button">⋮⋮</button>
+      <input type="checkbox" class="layer-visible" checked title="Visible" />
+      <input type="text" class="layer-name" value="Layer" />
+      <button class="btn small layer-up" type="button" title="Move up">↑</button>
+      <button class="btn small layer-down" type="button" title="Move down">↓</button>
+      <button class="btn small layer-remove" type="button" title="Remove">✕</button>
+    </div>
+    <div class="layer-row">
+      <select class="layer-source"><option value="">— no sprite —</option></select>
+      <label class="tint">Tint
+        <input type="color" class="layer-tint" value="#ffffff" />
+      </label>
+      <label class="alpha">α
+        <input type="range" class="layer-alpha" min="0" max="100" value="100" />
+      </label>
+      <label class="check"><input type="checkbox" class="layer-tint-on" /> use</label>
+    </div>
+    <details class="layer-overrides">
+      <summary>Override frame size</summary>
+      <div class="grid2">
+        <label>FW <input type="number" class="layer-fw" min="0" value="0" placeholder="inherit" /></label>
+        <label>FH <input type="number" class="layer-fh" min="0" value="0" placeholder="inherit" /></label>
+        <label>Off X <input type="number" class="layer-ox" value="0" /></label>
+        <label>Off Y <input type="number" class="layer-oy" value="0" /></label>
+      </div>
+    </details>
+  </li>
+</template>
+
+<script src="src/storage.js"></script>
+<script src="src/sheet.js"></script>
+<script src="src/library.js"></script>
+<script src="src/layers.js"></script>
+<script src="src/render.js"></script>
+<script src="src/export.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
